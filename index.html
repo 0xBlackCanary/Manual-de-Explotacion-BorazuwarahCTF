@@ -165,3 +165,67 @@
             <p>El prompt cambia a <code class="inline">#</code> y <code class="inline">whoami</code> confirma acceso total como <code class="inline">root</code>.</p>
             <figure class="screenshot">
                 <img src="07-root.png" alt="Escalada de privilegios a root">
+                            <p>Tras descargar la imagen y comprobarla en nuestro directorio local (<code class="inline">ls</code>), analizamos sus metadatos EXIF utilizando <code class="inline">exiftool</code>:</p>
+            <figure class="screenshot">
+                <img src="04-ls.png" alt="Listado de archivos descargados">
+                <figcaption>Verificación del archivo imagen.jpeg descargado en local</figcaption>
+            </figure>
+
+            <pre><code>exiftool imagen.jpeg</code></pre>
+            <ul>
+                <li><strong>Description:</strong> Nos revela el nombre de usuario válido en el sistema: <code class="inline">borazuwarah</code>.</li>
+                <li><strong>Title:</strong> Muestra el campo <code class="inline">Password:</code> en blanco, indicándonos que debemos obtener la contraseña por otro medio.</li>
+            </ul>
+            <figure class="screenshot">
+                <img src="06-exiftool.png" alt="Análisis de metadatos con ExifTool">
+                <figcaption>Extracción de metadatos EXIF revelando el usuario borazuwarah</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2 class="phase-title">03. Fase de Explotación (Acceso Inicial)</h2>
+            <p>Con el nombre de usuario confirmado (<code class="inline">borazuwarah</code>) y sabiendo que el puerto 22 (SSH) está abierto, realizamos un ataque de fuerza bruta utilizando <code class="inline">hydra</code> junto con el diccionario <code class="inline">rockyou.txt</code>:</p>
+            <pre><code>hydra -l borazuwarah -P /usr/share/wordlists/rockyou.txt ssh://172.17.0.2 -t 10</code></pre>
+            <ul>
+                <li><strong>Usuario:</strong> <code class="inline">borazuwarah</code></li>
+                <li><strong>Contraseña:</strong> <code class="inline">123456</code></li>
+            </ul>
+            <figure class="screenshot">
+                <img src="07-hydra.png" alt="Fuerza bruta SSH con Hydra">
+                <figcaption>Obtención exitosa de credenciales SSH válidas mediante Hydra</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2 class="phase-title">04. Escalada de Privilegios</h2>
+            <p>Con las credenciales obtenidas, establecemos conexión remota con la máquina víctima mediante SSH:</p>
+            <pre><code>ssh borazuwarah@172.17.0.2</code></pre>
+            <figure class="screenshot">
+                <img src="08-ssh.png" alt="Acceso remoto por SSH">
+                <figcaption>Conexión exitosa al contenedor mediante SSH como borazuwarah</figcaption>
+            </figure>
+
+            <p>Una vez dentro del sistema, verificamos nuestra identidad actual con <code class="inline">whoami</code> y enumeramos los privilegios asignados mediante <code class="inline">sudo -l</code>, comprobando que podemos ejecutar el binario <code class="inline">/bin/bash</code> como <code class="inline">root</code> sin contraseña:</p>
+            <pre><code>whoami
+sudo -l</code></pre>
+            <figure class="screenshot">
+                <img src="09-sudo.png" alt="Verificación de privilegios sudo">
+                <figcaption>Comprobación de usuario y privilegios NOPASSWD sobre /bin/bash</figcaption>
+            </figure>
+
+            <p>Consultando la plataforma de referencia <strong>GTFOBins</strong> para el binario <code class="inline">bash</code> en su apartado <code class="inline">sudo</code>, ejecutamos el siguiente comando para elevar nuestros privilegios al máximo nivel:</p>
+            <pre><code>sudo bash</code></pre>
+            <p>Tras ejecutarlo, el prompt cambia a <code class="inline">#</code> (<code class="inline">root@4a13ec5871b6:/home/borazuwarah#</code>), confirmando el acceso total como <code class="inline">root</code> y completando la conquista de la máquina.</p>
+            <figure class="screenshot">
+                <img src="10-root.png" alt="Escalada de privilegios a root">
+                <figcaption>Obtención de shell interactiva con privilegios de root</figcaption>
+            </figure>
+        </section>
+
+        <footer>
+            <span>0xBlackCanary</span> — "El canario no canta, detecta." 🦜
+        </footer>
+    </div>
+</body>
+</html>
+
