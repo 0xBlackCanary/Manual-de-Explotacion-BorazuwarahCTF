@@ -169,4 +169,28 @@
                 <img src="08-ssh.png" alt="Acceso remoto por SSH">
                 <figcaption>Conexión exitosa al contenedor mediante SSH como borazuwarah</figcaption>
             </figure>
+                        <p>Comprobamos nuestra identidad y permisos con <code class="inline">whoami</code> y <code class="inline">sudo -l</code>, verificando que podemos ejecutar <code class="inline">/bin/bash</code> como <code class="inline">root</code> sin contraseña:</p>
+            <pre><code>whoami
+sudo -l</code></pre>
+            <figure class="screenshot">
+                <img src="09-whoami.png" alt="Verificación de privilegios sudo">
+                <figcaption>Comprobación de usuario y privilegios NOPASSWD sobre /bin/bash</figcaption>
+            </figure>
+
+            <p>Consultando la plataforma de referencia <strong>GTFOBins</strong> para el binario <code class="inline">bash</code> en su apartado <code class="inline">sudo</code>, ejecutamos el siguiente comando para elevar nuestros privilegios al máximo nivel:</p>
+            <pre><code>sudo bash</code></pre>
+            <p>Tras ejecutarlo, el prompt cambia a <code class="inline">#</code> (<code class="inline">root@4a13ec5871b6:/home/borazuwarah#</code>), confirmando acceso total como <code class="inline">root</code> y completando la conquista de la máquina.</p>
+            <figure class="screenshot">
+                <img src="10-ra%C3%ADz.png" alt="Escalada de privilegios a root">
+                <figcaption>Obtención de shell interactiva con privilegios de root</figcaption>
+            </figure>
+        </section>
+
+        <footer>
+            <span>0xBlackCanary</span> — "El canario no canta, detecta." 🦜
+        </footer>
+    </div>
+</body>
+</html>
+
 
