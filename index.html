@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Explotación: BorazuwarahCTF | 0xBlackCanary</title>
+    <style>
+        :root {
+            --bg-main: #0d1117;
+            --bg-card: #161b22;
+            --bg-code: #090c10;
+            --accent: #1aff8c;
+            --accent-dim: rgba(26, 255, 140, 0.12);
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+            --border: #30363d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.7;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+        .badge-author { color: var(--accent); font-family: monospace; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        h1 { font-size: 2.2rem; color: #ffffff; margin-bottom: 1rem; }
+        .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+        .tag {
+            background-color: var(--accent-dim);
+            color: var(--accent);
+            border: 1px solid rgba(26, 255, 140, 0.3);
+            padding: 0.2rem 0.65rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .info-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 6px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .info-box h2 { color: var(--accent); font-size: 1.1rem; margin-bottom: 0.8rem; text-transform: uppercase; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+        .info-item span { color: var(--text-muted); font-size: 0.85rem; display: block; }
+        section { margin-bottom: 3rem; }
+        h2.phase-title { color: var(--accent); font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-bottom: 1.2rem; }
+        h3 { color: #ffffff; font-size: 1.15rem; margin: 1.5rem 0 0.8rem 0; }
+        p { margin-bottom: 1rem; }
+        ul { margin: 0.5rem 0 1.2rem 1.5rem; }
+        li { margin-bottom: 0.4rem; }
+        code.inline { background-color: var(--bg-card); color: var(--accent); padding: 0.15rem 0.4rem; border-radius: 4px; font-family: monospace; }
+        pre { background-color: var(--bg-code); border: 1px solid var(--border); border-radius: 6px; padding: 1rem; overflow-x: auto; margin: 1rem 0 1.5rem 0; }
+        pre code { color: var(--accent); font-family: monospace; font-size: 0.95rem; }
+        .screenshot { margin: 1.2rem 0 2rem 0; text-align: center; }
+        .screenshot img { max-width: 100%; border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+        .screenshot figcaption { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; font-style: italic; }
+        footer { border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 3rem; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+        footer span { color: var(--accent); font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge-author">0xBlackCanary // WRITE-UP</div>
+            <h1>Manual de Explotación: BorazuwarahCTF</h1>
+            <div class="tags">
+                <span class="tag">DOCKERLABS</span>
+                <span class="tag">KALI LINUX</span>
+                <span class="tag">NMAP</span>
+                <span class="tag">FEROXBUSTER</span>
+                <span class="tag">EXIFTOOL</span>
+                <span class="tag">HYDRA</span>
+                <span class="tag">SSH</span>
+                <span class="tag">GTFOBINS</span>
+            </div>
+        </header>
+
+        <div class="info-box">
+            <h2>// Información de la Máquina</h2>
+            <div class="info-grid">
+                <div class="info-item"><span>Plataforma</span><strong>DockerLabs</strong></div>
+                <div class="info-item"><span>Dificultad</span><strong>Muy Fácil</strong></div>
+                <div class="info-item"><span>Sistema Operativo</span><strong>Linux (Debian)</strong></div>
+                <div class="info-item"><span>IP Objetivo</span><code class="inline">172.17.0.2</code></div>
+            </div>
+            <p style="margin-bottom: 0;"><strong>Resumen:</strong> Máquina centrada en la enumeración de servicios web, análisis de metadatos EXIF para obtener credenciales, fuerza bruta SSH y escalada de privilegios mediante abuso de permisos <code class="inline">sudo</code>.</p>
+        </div>
+
+        <section>
+            <h2 class="phase-title">01. Despliegue de la Máquina Vulnerable</h2>
+            <p>Iniciamos el laboratorio ejecutando el script <code class="inline">auto_deploy.sh</code> con la imagen de DockerLabs, obteniendo la IP objetivo <code class="inline">172.17.0.2</code>.</p>
+            <pre><code>sudo bash auto_deploy.sh borazuwarahctf.tar</code></pre>
+            <figure class="screenshot">
+                <img src="01-despliegue.png" alt="Despliegue de BorazuwarahCTF">
+                <figcaption>Despliegue exitoso del contenedor y asignación de IP objetivo (172.17.0.2)</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2 class="phase-title">02. Reconocimiento y Enumeración</h2>
+            <p>Realizamos un escaneo completo de puertos y servicios con <code class="inline">nmap</code> para detectar los vectores de entrada:</p>
+            <pre><code>sudo nmap -p- --open -sS -sC -sV --min-rate 5000 -vvv -n -Pn 172.17.0.2 -oN Escaneo</code></pre>
+            <ul>
+                <li><code class="inline">22/tcp (SSH)</code> — OpenSSH 9.2p1 Debian</li>
+                <li><code class="inline">80/tcp (HTTP)</code> — Apache httpd 2.4.59 (Debian)</li>
+            </ul>
+            <figure class="screenshot">
+                <img src="02-nmap.png" alt="Escaneo con Nmap">
+                <figcaption>Resultados del escaneo de puertos y detección de versiones</figcaption>
+            </figure>
+
+            <h3>Enumeración Web y Análisis de Metadatos</h3>
+            <p>Al abrir <code class="inline">http://172.17.0.2</code> en el navegador, vemos una página que muestra únicamente una imagen.</p>
+            <figure class="screenshot">
+                <img src="03-web.png" alt="Servicio web en puerto 80">
+                <figcaption>Vista principal del servicio HTTP</figcaption>
+            </figure>
+
+            <p>Lanzamos un escaneo de directorios con <code class="inline">feroxbuster</code>, confirmando la ruta exacta del recurso <code class="inline">imagen.jpeg</code> (<code class="inline">Status 200</code>):</p>
+            <pre><code>feroxbuster -u http://172.17.0.2</code></pre>
+            <figure class="screenshot">
+                <img src="04-feroxbuster.png" alt="Enumeración con Feroxbuster">
+                <figcaption>Descubrimiento del archivo imagen.jpeg con Feroxbuster</figcaption>
+            </figure>
+
+            <p>Descargamos la imagen y analizamos sus metadatos EXIF con <code class="inline">exiftool</code>:</p>
+            <pre><code>exiftool imagen.jpeg</code></pre>
+            <ul>
+                <li><strong>Description:</strong> Revela el usuario válido <code class="inline">borazuwarah</code>.</li>
+                <li><strong>Title:</strong> Muestra el campo <code class="inline">Password:</code> vacío.</li>
+            </ul>
+            <figure class="screenshot">
+                <img src="05-exiftool.png" alt="Metadatos con ExifTool">
+                <figcaption>Extracción de metadatos EXIF revelando el usuario borazuwarah</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2 class="phase-title">03. Fase de Explotación (Acceso Inicial)</h2>
+            <p>Con el usuario <code class="inline">borazuwarah</code> identificado y el puerto 22 abierto, lanzamos un ataque de fuerza bruta SSH con <code class="inline">hydra</code> y el diccionario <code class="inline">rockyou.txt</code>:</p>
+            <pre><code>hydra -l borazuwarah -P /usr/share/wordlists/rockyou.txt ssh://172.17.0.2 -t 10</code></pre>
+            <ul>
+                <li><strong>Usuario:</strong> <code class="inline">borazuwarah</code></li>
+                <li><strong>Contraseña:</strong> <code class="inline">123456</code></li>
+            </ul>
+            <figure class="screenshot">
+                <img src="06-hydra.png" alt="Fuerza bruta con Hydra">
+                <figcaption>Obtención de credenciales SSH válidas mediante Hydra</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2 class="phase-title">04. Escalada de Privilegios</h2>
+            <p>Iniciamos sesión por SSH en la máquina víctima:</p>
+            <pre><code>ssh borazuwarah@172.17.0.2</code></pre>
+            <p>Comprobamos nuestros permisos con <code class="inline">sudo -l</code> y verificamos que podemos ejecutar <code class="inline">/bin/bash</code> como <code class="inline">root</code>. Aplicando la técnica de <strong>GTFOBins</strong> para <code class="inline">bash</code>, elevamos privilegios:</p>
+            <pre><code>sudo bash</code></pre>
+            <p>El prompt cambia a <code class="inline">#</code> y <code class="inline">whoami</code> confirma acceso total como <code class="inline">root</code>.</p>
+            <figure class="screenshot">
+                <img src="07-root.png" alt="Escalada de privilegios a root">
